@@ -3,13 +3,13 @@
 
 > [!IMPORTANT]
 > **🔒 本仓已归档（只读）** · `Python` · 最后推送 2026-12-03 · 20 次提交 · **地基线 · TOE-SYLVA**
-> 内容保留作历史追溯；最新有效版本见 [garden-registry](https://github.com/yimeng2026/garden-registry)。
-> 🏠 [账户主页](https://github.com/yimeng2026) ｜ 🗂 [全目录 garden-index](https://github.com/yimeng2026/garden-index) ｜ 📜 [运营登记 garden-registry](https://github.com/yimeng2026/garden-registry)
+> 内容保留作历史追溯；最新有效版本见 [garden-registry](https://github.com/YIMENGLAOSHI/garden-registry)。
+> 🏠 [账户主页](https://github.com/YIMENGLAOSHI) ｜ 🗂 [全目录 garden-index](https://github.com/YIMENGLAOSHI/garden-index) ｜ 📜 [运营登记 garden-registry](https://github.com/YIMENGLAOSHI/garden-registry)
 
 > *FLORA* · Language-Prior Guided Biomolecular Sampling (LPG-BS)
 > 语言先验 → 可微势能 → 可审计采样 的生化科研支柱。
 
-`FLORA` 取自拉丁语「草木 / 花之神」，与 [`TOE-SYLVA`](https://github.com/yimeng2026/TOE-SYLVA)（*sylva*，森林）成对，承 [`bloombloomgarden`](https://github.com/yimeng2026/bloombloomgarden)（千界花园）之「绽」——**森林（形式地基）里开出的、面向生命分子的研究之花。**
+`FLORA` 取自拉丁语「草木 / 花之神」，与 [`TOE-SYLVA`](https://github.com/YIMENGLAOSHI/TOE-SYLVA)（*sylva*，森林）成对，承 [`bloombloomgarden`](https://github.com/YIMENGLAOSHI/bloombloomgarden)（千界花园）之「绽」——**森林（形式地基）里开出的、面向生命分子的研究之花。**
 
 FLORA 不是一套新代码，而是一个**可证伪的科研程序 + 可插拔的契约层**：它把「大模型从文献里读出的先验」编译成结构折叠引擎去噪过程中的可微势能场，并用**匹配随机零模型**证明「引导真的注入了信息」而非「仅仅缩小了搜索空间」。
 
@@ -21,11 +21,11 @@ FLORA 不是一套新代码，而是一个**可证伪的科研程序 + 可插拔
 
 | 仓库 | 角色 | 拉丁/中文 |
 |---|---|---|
-| [`yimeng2026`](https://github.com/yimeng2026/yimeng2026) | 研究枢纽（总入口） | 一梦 · Hub |
-| [`TOE-SYLVA`](https://github.com/yimeng2026/TOE-SYLVA) | 统一场论的形式化地基（Lean） | *sylva* 森林 |
-| [`PFE`](https://github.com/yimeng2026/PFE) | 精密拟合工程（数值可审计） | — |
-| [`bloombloomgarden`](https://github.com/yimeng2026/bloombloomgarden) | Kimi 驱动的科研编排引擎 | 千界花园 |
-| [`garden-ecosystem`](https://github.com/yimeng2026/garden-ecosystem) | 离线优先的可审计证据适配器 | — |
+| [`yimeng2026`](https://github.com/YIMENGLAOSHI/yimeng2026) | 研究枢纽（总入口） | 一梦 · Hub |
+| [`TOE-SYLVA`](https://github.com/YIMENGLAOSHI/TOE-SYLVA) | 统一场论的形式化地基（Lean） | *sylva* 森林 |
+| [`PFE`](https://github.com/YIMENGLAOSHI/PFE) | 精密拟合工程（数值可审计） | — |
+| [`bloombloomgarden`](https://github.com/YIMENGLAOSHI/bloombloomgarden) | Kimi 驱动的科研编排引擎 | 千界花园 |
+| [`garden-ecosystem`](https://github.com/YIMENGLAOSHI/garden-ecosystem) | 离线优先的可审计证据适配器 | — |
 | **FLORA（本仓库）** | **语言先验引导的生化采样程序** | *flora* 草木 |
 
 ---
@@ -87,7 +87,7 @@ FLORA 押的不是「再造一个折叠引擎」，而是**没人占住的中间
 
 ## 3. TOE 如何介入（形式化脊柱）
 
-TOE-SYLVA 在 FLORA 里不是「另一个模型」，而是**契约层的可审计地基**：把 L1 schema 的硬不变量——`sequenceHash` 匹配、`rationale` 必填、`vague` 权重上限、`smcCheckpoints` 单调、谱系 append-only——写成 Lean 规格，使「审计」从「跑脚本」升级为「可证明」。详见 [`TOE/README.md`](TOE/README.md) 与 [`TOE/Contracts.lean`](TOE/Contracts.lean)。这与 [`garden-ecosystem`](https://github.com/yimeng2026/garden-ecosystem) 的「离线可审计证据」一脉相承。
+TOE-SYLVA 在 FLORA 里不是「另一个模型」，而是**契约层的可审计地基**：把 L1 schema 的硬不变量——`sequenceHash` 匹配、`rationale` 必填、`vague` 权重上限、`smcCheckpoints` 单调、谱系 append-only——写成 Lean 规格，使「审计」从「跑脚本」升级为「可证明」。详见 [`TOE/README.md`](TOE/README.md) 与 [`TOE/Contracts.lean`](TOE/Contracts.lean)。这与 [`garden-ecosystem`](https://github.com/YIMENGLAOSHI/garden-ecosystem) 的「离线可审计证据」一脉相承。
 
 ---
 
