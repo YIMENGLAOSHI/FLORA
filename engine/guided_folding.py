@@ -12,6 +12,8 @@ import torch
 import torch.nn.functional as F
 from typing import List, Dict, Any, Optional, Tuple
 
+from restraint_declare import UnknownRestraintType, classify_term, declaration_for
+
 
 def flat_bottom_potential(val: torch.Tensor, vmin: float, vmax: float, k: float = 2.0) -> torch.Tensor:
     """平底势能：在 [vmin, vmax] 区间内梯度为 0，不干扰折叠头原生精度；超出则施加二次惩罚。"""
@@ -20,9 +22,24 @@ def flat_bottom_potential(val: torch.Tensor, vmin: float, vmax: float, k: float 
     return k * (below.pow(2) + above.pow(2))
 
 
-def compile_llm_energy_fn(guidance_spec: Dict[str, Any], residue_index_map: Dict[tuple, int]):
-    """将大模型输出的 GuidancePotentialSpec 编译为可微 PyTorch 能量函数 E(x1_hat)。"""
+def compile_llm_energy_fn(guidance_spec: Dict[str, Any], residue_index_map: Dict[tuple, int],
+                          strict: bool = True):
+    """将大模型输出的 GuidancePotentialSpec 编译为可微 PyTorch 能量函数 E(x1_hat)。
+
+    strict=True（默认）：遇到本执行器未实现的约束类型直接抛 UnknownRestraintType。
+      原先的行为是循环里没有 else 分支，未实现类型被静默跳过——既不报错也不记账，
+      于是 analyze_validate 那边把"没做"统计成了"做到了"。契约
+      （contracts/restraint-adapter.ts）本就要求执行器申报 dropped。
+    strict=False：仍然跳过，但把逐条申报挂在 energy_fn.declaration 上，
+      由调用方决定是否接受一个部分生效的结果。
+    """
     terms = guidance_spec.get("terms", [])
+    declaration = declaration_for({"terms": terms})
+    dropped = sorted(k for k, v in declaration.items() if v["status"] == "dropped")
+    if dropped and strict:
+        raise UnknownRestraintType(
+            "本执行器未实现这些约束，拒绝静默忽略：%s" % "; ".join(
+                "%s(%s)" % (d, declaration[d]["reason"]) for d in dropped))
 
     def energy_fn(coords_pred: torch.Tensor) -> torch.Tensor:
         # coords_pred: [K, N_atoms, 3]
@@ -53,9 +70,14 @@ def compile_llm_energy_fn(guidance_spec: Dict[str, Any], residue_index_map: Dict
                 total_energy = total_energy + w * flat_bottom_potential(
                     rg, p.get("min", 0.0), p.get("max", 999.0), p.get("kFlatBottom", 1.0)
                 )
-            # angle_bound / pocket_enclosure / interface_contact 同构扩展
+            else:
+                # 只有 strict=False 才可能到这里：上面已逐条记入 declaration，
+                # 绝不在此静默吞掉。
+                continue
         return total_energy
 
+    energy_fn.declaration = declaration
+    energy_fn.dropped_ids = dropped
     return energy_fn
 
 

@@ -9,6 +9,8 @@ from typing import List, Dict, Any, Optional
 import numpy as np
 from Bio.PDB import PDBParser, NeighborSearch, PPBuilder
 
+from restraint_declare import satisfaction_report
+
 router = APIRouter()
 parser = PDBParser(QUIET=True)
 
@@ -134,22 +136,24 @@ def validate_structure(req: ValidateRequest):
     rama_outlier_pct = round((outliers / max(total_angles, 1)) * 100.0, 2)
 
     # 3. 核验 GuidancePotentialSpec 中语言先验约束的实际满足度
-    restraint_sat_pct = 100.0
-    if req.guidance and req.guidance.get("terms"):
-        terms = req.guidance["terms"]
-        satisfied = 0
-        for term in terms:
-            if term["type"] == "distance_bound" and len(term["selectors"]) == 2:
-                s0, s1 = term["selectors"][0], term["selectors"][1]
-                c0 = _get_ca_coord(structure, s0["chain"], s0["resIndex"], s0.get("atomName", "CA"))
-                c1 = _get_ca_coord(structure, s1["chain"], s1["resIndex"], s1.get("atomName", "CA"))
-                d = float(np.linalg.norm(c0 - c1))
-                p = term["params"]
-                if p.get("min", 0.0) <= d <= p.get("max", 999.0):
-                    satisfied += 1
-            else:
-                satisfied += 1
-        restraint_sat_pct = round((satisfied / max(len(terms), 1)) * 100.0, 2)
+    #    修复前：`else: satisfied += 1` —— 凡不是 distance_bound(2 selectors) 的约束
+    #    一律计为满足，导致 restraintSatisfactionPct 的分母里含从未被核验的项，
+    #    而该值正是 folding-loop.route.ts 的验收判据（>= 95.0）。
+    #    修复后：只统计真正被几何核验过的约束；未核验项单列，不进分子也不进分母。
+    terms = (req.guidance or {}).get("terms", []) or []
+    measured: Dict[str, bool] = {}
+    for i, term in enumerate(terms):
+        did = term.get("id") or "#%d" % i
+        if term["type"] == "distance_bound" and len(term["selectors"]) == 2:
+            s0, s1 = term["selectors"][0], term["selectors"][1]
+            c0 = _get_ca_coord(structure, s0["chain"], s0["resIndex"], s0.get("atomName", "CA"))
+            c1 = _get_ca_coord(structure, s1["chain"], s1["resIndex"], s1.get("atomName", "CA"))
+            d = float(np.linalg.norm(c0 - c1))
+            p = term["params"]
+            measured[did] = bool(p.get("min", 0.0) <= d <= p.get("max", 999.0))
+        # 其余类型：不写入 measured ⇒ 记为"未核验"，绝不默认满足
+    sat = satisfaction_report(terms, measured)
+    restraint_sat_pct = sat["restraintSatisfactionPct"]
 
     # 4. 聚合局部严重碰撞区段，供状态机生成 InpaintingMask
     local_defects = []
@@ -168,6 +172,13 @@ def validate_structure(req: ValidateRequest):
         "clashScore": clash_score,
         "ramachandranOutliersPct": rama_outlier_pct,
         "restraintSatisfactionPct": restraint_sat_pct,
+        # 新增：让"没测"与"测了且通过"在报告里可区分。
+        # restraintSatisfactionPct 为 null 表示没有任何约束被真正核验（不等于 100）。
+        "restraintTermsTotal": sat["termsTotal"],
+        "restraintTermsChecked": sat["termsChecked"],
+        "restraintTermsUnchecked": sat["termsUnchecked"],
+        "restraintTermsViolated": sat["termsViolated"],
+        "restraintReportTrustworthy": sat["reportTrustworthy"],
         "corePlddt": req.corePlddt,
         "localDefects": local_defects,
     }
